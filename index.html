@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deepfake Detection </title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">🕵️ Deepfake </div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Deepfake Detection System</h1>
+    <p>AI-powered video authenticity analysis</p>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+
+    <!-- UPLOAD CARD -->
+    <div class="card glass">
+
+        <form action="/Detect" method="POST" enctype="multipart/form-data" onsubmit="showLoader()">
+
+            <div class="drop-area" id="dropArea" onclick="triggerFile()">
+                <p>📂 Drag & Drop or Click to Upload</p>
+            </div>
+
+            <input type="file" id="fileInput" name="video" required>
+
+            <video id="preview" controls></video>
+
+            <button type="submit" class="btn">🔍 Analyze Video</button>
+
+        </form>
+
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card glass result-card">
+
+        {% if result %}
+            <div class="result {{ result|lower }}">{{ result }}</div>
+
+            <!-- Circular Progress -->
+            <div class="circle">
+                <div class="inner">{{ confidence }}%</div>
+            </div>
+
+        {% else %}
+            <p class="placeholder">Upload a video to begin</p>
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- LOADING OVERLAY -->
+<div id="loaderOverlay">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <p>Analyzing Video with AI...</p>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Deepfake Detection
+</div>
+
+<script>
+function triggerFile() {
+    document.getElementById("fileInput").click();
+}
+
+function showLoader() {
+    document.getElementById("loaderOverlay").style.display = "flex";
+}
+
+document.getElementById("fileInput").onchange = function(e){
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    const video = document.getElementById("preview");
+
+    video.src = url;
+    video.style.display = "block";
+};
+
+/* Drag Drop */
+const dropArea = document.getElementById("dropArea");
+
+dropArea.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropArea.classList.add("hover");
+});
+
+dropArea.addEventListener("dragleave", () => {
+    dropArea.classList.remove("hover");
+});
+
+dropArea.addEventListener("drop", e => {
+    e.preventDefault();
+    dropArea.classList.remove("hover");
+
+    document.getElementById("fileInput").files = e.dataTransfer.files;
+});
+</script>
+
+</body>
+</html>
